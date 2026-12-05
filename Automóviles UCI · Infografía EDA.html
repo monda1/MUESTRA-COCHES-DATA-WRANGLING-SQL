@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Automóviles UCI · Infografía EDA</title>
+<style>
+:root{--bg:#F6F5F2;--card:#FFFFFF;--ink:#17171B;--mute:#6A6A73;--bar:#D9D9DE;--acc:#E4572E;--line:#E7E6E2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1A1A1E;--ink:#F2F2F4;--mute:#A0A0AA;--bar:#3B3B44;--acc:#FF7A59;--line:#2A2A30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1A1A1E;--ink:#F2F2F4;--mute:#A0A0AA;--bar:#3B3B44;--acc:#FF7A59;--line:#2A2A30;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.35;padding:0 clamp(20px,4vw,48px) clamp(20px,4vw,48px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:1040px;margin:0 auto}
+.road{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.track{position:relative;flex:1;height:40px}
+.track::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:repeating-linear-gradient(90deg,var(--bar) 0 10px,transparent 10px 18px)}
+.stop{position:absolute;bottom:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:0;padding:0;background:var(--bar);cursor:pointer;z-index:1;transition:background .3s,transform .3s}
+.stop.on{background:var(--acc);transform:scale(1.35)}
+.stop:focus-visible,.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.car{position:absolute;left:0;bottom:5px;width:46px;height:22px;z-index:2;will-change:transform}
+.w{transform-box:fill-box;transform-origin:center}
+#pct{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+header{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end;padding:32px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.kpis{display:flex;gap:32px}
+.kpi b{display:block;font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span,.note{font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:24px}
+.card{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.n{font-size:12px;color:var(--mute)}
+h2{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:8px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hb{display:grid;grid-template-columns:96px 1fr 28px;align-items:center;gap:10px;font-size:13px;margin:5px 0}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--bar);width:0}
+.hb.h i{background:var(--acc)}
+.hb em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.vb{display:flex;align-items:flex-end;gap:10px;height:150px;border-bottom:1px solid var(--line)}
+.vb>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute);gap:4px;font-variant-numeric:tabular-nums}
+.vb i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--bar);height:0}
+.vb .h i{background:var(--acc)}
+.vb .lo i{background:transparent;border:1.5px dashed var(--bar);border-bottom:0}
+.lab{display:flex;gap:10px;font-size:12px;color:var(--mute);margin-top:-8px}
+.lab span{flex:1;text-align:center}
+.hist{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line)}
+.hist b{flex:1;height:100%;display:flex;align-items:flex-end}
+.hist i{display:block;width:100%;height:0;background:var(--bar);border-radius:2px 2px 0 0}
+.hist .h i{background:var(--acc)}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:-10px}
+.pr{display:grid;gap:6px}
+.pr .t{display:flex;justify-content:space-between;font-size:13px}
+.tr{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}
+.tr i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--bar)}
+.dots i.h{background:var(--acc)}
+.q{display:grid;grid-template-columns:130px 1fr 48px 90px;gap:10px;align-items:center;font-size:13px;margin:4px 0}
+.q em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.q span:last-child{color:var(--mute);font-size:12px}
+.q .tr i.g{background:var(--bar)}
+/* hover */
+.hb:hover i,.vb>div:hover i,.hist b:hover i,.dots i:hover,.q:hover .tr i{background:var(--ink)}
+.dots i:hover{transform:scale(1.2)}.dots i{transition:transform .15s}
+[data-t]{cursor:default}
+/* entrada animada */
+@keyframes gw{from{width:0}}@keyframes gh{from{height:0}}@keyframes pop{from{transform:scale(0)}}
+.in .hb i,.in .tr i{width:var(--v);animation:gw .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.in .vb i,.in .hist i{height:var(--v);animation:gh .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.in .hist i{animation-delay:calc(var(--i,0)*12ms)}
+.in .dots i{animation:pop .4s backwards;animation-delay:calc(var(--i,0)*25ms)}
+.hist b{--v:inherit}
+.tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .12s;z-index:30;white-space:nowrap}
+footer{margin-top:24px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:520px){.kpis{gap:22px}.q{grid-template-columns:100px 1fr 44px}.q span:last-child{display:none}.hb{grid-template-columns:84px 1fr 26px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="road" aria-label="Progreso de la infografía">
+  <div class="track" id="track">
+    <svg class="car" id="car" viewBox="0 0 46 22" aria-hidden="true">
+      <path d="M3 16V11Q3 9.5 5 9L13 7.5L18 3Q19 2 21 2H31Q33 2 34 3.2L38 8L42 9Q44 9.6 44 11.5V16Z" fill="var(--acc)"/>
+      <path d="M19.5 4.2H25V8H15.5ZM27 4.2H31Q32 4.2 32.6 5L35 8H27Z" fill="var(--card)"/>
+      <g class="w" transform="translate(0 0)"><circle cx="12" cy="16" r="4.4" fill="var(--ink)"/><circle cx="12" cy="16" r="1.5" fill="var(--card)"/><path d="M12 12.6V19.4M8.6 16H15.4" stroke="var(--card)" stroke-width="1"/></g>
+      <g class="w"><circle cx="35" cy="16" r="4.4" fill="var(--ink)"/><circle cx="35" cy="16" r="1.5" fill="var(--card)"/><path d="M35 12.6V19.4M31.6 16H38.4" stroke="var(--card)" stroke-width="1"/></g>
+    </svg>
+  </div>
+  <span id="pct">01 / 06</span>
+</div>
+
+<header>
+  <div><div class="eyebrow">Data Wrangling &amp; EDA · UCI Automobile</div><h1>205 coches, en marcha</h1><div class="note" style="margin-top:8px">Desplázate y el coche avanza. Toca las barras para ver el dato.</div></div>
+  <div class="kpis"><div class="kpi"><b data-n="205">205</b><span>vehículos</span></div><div class="kpi"><b data-n="26">26</b><span>variables</span></div><div class="kpi"><b data-n="22">22</b><span>marcas</span></div></div>
+</header>
+
+<div class="grid">
+  <section class="card"><div class="top"><div class="n">01 · Marcas</div><div class="seg" id="segM"><button data-v="top" aria-pressed="true">Top 8</button><button data-v="all" aria-pressed="false">Las 22</button></div></div>
+    <div class="big">32,7 %<small>Toyota, Nissan y Mazda</small></div>
+    <h2>Tres marcas concentran un tercio de la muestra</h2>
+    <div id="marcas" role="group" aria-label="Coches por marca"></div>
+    <div class="note">Mercury (1) y Renault (2): muestra insuficiente</div></section>
+
+  <section class="card"><div class="n">02 · Riesgo asegurado</div>
+    <div class="big">55,1 %<small>con riesgo positivo</small></div>
+    <h2>El riesgo positivo domina; el −3 no aparece</h2>
+    <div id="riesgoN" class="vb" role="group" aria-label="Coches por nivel de riesgo: -2 3, -1 22, 0 67, +1 54, +2 32, +3 27"></div>
+    <div class="lab"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div></section>
+
+  <section class="card"><div class="top"><div class="n">03 · Riesgo y valor medio</div><div class="seg" id="segP"><button data-v="p" aria-pressed="true">Precio</button><button data-v="h" aria-pressed="false">Potencia</button></div></div>
+    <div class="big" id="p3big"></div>
+    <h2 id="p3h"></h2>
+    <div id="precio" class="vb" role="group" aria-label="Valor medio por nivel de riesgo"></div>
+    <div class="lab"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div>
+    <div class="note">Línea discontinua: n = 3, no representativo</div></section>
+
+  <section class="card"><div class="n">04 · Oferta mecánica</div>
+    <h2>Gasolina y motor ohc: poca diversidad</h2>
+    <div class="pr" style="--v:90.2%"><div class="t"><span>Gasolina</span><b>90,2 %</b></div><div class="tr"><i></i></div></div>
+    <div class="pr" style="--v:72.2%"><div class="t"><span>Motor ohc</span><b>72,2 %</b></div><div class="tr"><i></i></div></div>
+    <div><div class="note" style="margin-bottom:8px">Solo 7 de 22 marcas ofrecen también diésel (toca un punto)</div><div class="dots" id="dots"></div></div></section>
+
+  <section class="card"><div class="n">05 · Potencia (gasolina)</div>
+    <div class="big">51,9 %<small>de 185 coches, menos de 100 CV</small></div>
+    <h2>La potencia se agrupa abajo, con una cola larga hasta 290 CV</h2>
+    <div id="hist" class="hist" role="group" aria-label="Histograma de potencia; pico en 65-70 CV con 27 coches"></div>
+    <div class="ax"><span>45</span><span>100</span><span>150</span><span>200</span><span>290 CV</span></div></section>
+
+  <section class="card"><div class="n">06 · Calidad de datos</div>
+    <h2>Solo normalized-losses tiene un hueco serio</h2>
+    <div id="nulos"></div>
+    <div class="note">Menos de 2 %: se imputa. 20 %: se conserva el nulo. Precio: nunca se imputa.</div></section>
+</div>
+<footer><span>Fuente: UCI Machine Learning Repository, id = 10</span><span>Precio: 4 filas sin dato excluidas</span></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const pc=v=>(v/2.05).toFixed(1).replace(".",",")+" %";
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* tooltip */
+const tip=$("#tip");
+function showTip(e){const t=e.target.closest&&e.target.closest("[data-t]");if(!t){tip.style.opacity=0;return}
+tip.textContent=t.dataset.t;tip.style.opacity=1;
+tip.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,e.clientY-36)+"px"}
+document.addEventListener("pointermove",showTip);document.addEventListener("pointerdown",showTip);
+addEventListener("scroll",()=>tip.style.opacity=0,{passive:true});
+
+/* datos */
+const B=[["toyota",32],["nissan",18],["mazda",17],["honda",13],["mitsubishi",13],["subaru",12],["volkswagen",12],["peugot",11],["volvo",11],["dodge",9],["bmw",8],["mercedes-benz",8],["audi",7],["plymouth",7],["saab",6],["porsche",5],["isuzu",4],["alfa-romero",3],["chevrolet",3],["jaguar",3],["renault",2],["mercury",1]];
+const S=[-2,-1,0,1,2,3],NR=[3,22,67,54,32,27],PR=[15781.67,17330.68,14397.09,9648.65,10109.28,17221.30],HP=[130,117.59,102.54,90.2,90.19,138.89];
+const L=s=>s>0?"+"+s:s<0?"−"+(-s):"0";
+let all=false,met="p";
+
+function brands(){const l=all?B:B.slice(0,8);
+$("#marcas").innerHTML=l.map((m,i)=>`<div class="hb${i<3?" h":""}" data-t="${m[0]}: ${m[1]} coches (${pc(m[1])})" style="--v:${m[1]/32*100}%;--i:${i}"><span>${m[0]}</span><i></i><em>${m[1]}</em></div>`).join("")}
+function riesgo(){$("#riesgoN").innerHTML=NR.map((v,i)=>`<div class="${i>=3?"h":""}${i==0?" lo":""}" data-t="Nivel ${L(S[i])}: ${v} coches (${pc(v)})" style="--v:${v/67*78}%;--i:${i}"><span>${v}</span><i></i></div>`).join("")}
+function precio(){const p=met=="p",D=p?PR:HP,mx=Math.max(...D);
+$("#precio").innerHTML=D.map((v,i)=>`<div class="${i==3||i==4?"h":""}${i==0?" lo":""}" data-t="Nivel ${L(S[i])}: ${p?f(v)+" $":Math.round(v)+" CV"} de media" style="--v:${v/mx*78}%;--i:${i}"><span>${p?(v/1000).toFixed(1)+"k":Math.round(v)}</span><i></i></div>`).join("");
+$("#p3big").innerHTML=p?"9.649 $<small>precio medio en nivel +1</small>":"90 CV<small>potencia media en nivel +1</small>";
+$("#p3h").textContent=p?"El precio no sube con el riesgo: baja y vuelve a subir":"La potencia dibuja el mismo patrón"}
+function hist(){const H={45:1,55:1,60:7,65:27,70:13,75:6,80:10,85:13,90:9,95:9,100:13,110:20,115:10,120:4,130:1,135:1,140:3,145:5,150:4,155:4,160:10,175:3,180:5,200:1,205:3,260:1,285:1};let h="",k=0;
+for(let b=45;b<=285;b+=5){const v=H[b]||0;h+=`<b class="${b<100?"h":""}" data-t="${b}–${b+5} CV: ${v} coches" style="--v:${v/27*100}%;--i:${k++}"><i></i></b>`}
+$("#hist").innerHTML=h}
+function dots(){const D1=["mazda","mercedes-benz","nissan","peugot","toyota","volkswagen","volvo"],D0=["alfa-romero","audi","bmw","chevrolet","dodge","honda","isuzu","jaguar","mercury","mitsubishi","plymouth","porsche","renault","saab","subaru"];
+$("#dots").innerHTML=[...D1.map(n=>[n,1]),...D0.map(n=>[n,0])].map((d,i)=>`<i class="${d[1]?"h":""}" data-t="${d[0]}: ${d[1]?"también diésel":"solo gasolina"}" style="--i:${i}"></i>`).join("")}
+function nulos(){const N=[["normalized-losses",20,"20 %","sin imputar"],["bore · stroke · price",1.95,"1,95 %","mediana / no"],["doors · hp · rpm",.98,"0,98 %","moda / mediana"]];
+$("#nulos").innerHTML=N.map((n,i)=>`<div class="q" data-t="${n[0]}: ${n[2]} nulos, ${n[3]}" style="--v:${n[1]/20*100}%;--i:${i}"><span style="color:var(--ink)">${n[0]}</span><div class="tr"><i class="${n[1]<5?"g":""}"></i></div><em>${n[2]}</em><span>${n[3]}</span></div>`).join("")}
+brands();riesgo();precio();hist();dots();nulos();
+
+/* selectores */
+function seg(e,fn){const b=e.target.closest("button");if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x==b));fn(b.dataset.v)}
+$("#segM").onclick=e=>seg(e,v=>{all=v=="all";brands()});
+$("#segP").onclick=e=>seg(e,v=>{met=v;precio()});
+
+/* entrada al hacer scroll */
+const cards=$$(".card");
+if(RM||!("IntersectionObserver" in window))cards.forEach(c=>c.classList.add("in"));
+else{const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.2});cards.forEach(c=>io.observe(c))}
+
+/* contadores */
+$$(".kpi b").forEach(b=>{const n=+b.dataset.n;if(RM)return;const t0=performance.now();(function s(t){const p=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)});
+
+/* coche que recorre la infografía */
+const CW=46,Nn=cards.length,car=$("#car"),track=$("#track"),W=$$(".w");
+const stops=cards.map((c,i)=>{const b=document.createElement("button");b.className="stop";b.setAttribute("aria-label","Ir al panel "+(i+1));
+b.style.left=`calc(${CW/2}px + ${i/(Nn-1)} * (100% - ${CW}px))`;b.onclick=()=>c.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});track.appendChild(b);return b});
+let rows=[];
+function measure(){const tops=cards.map(c=>Math.round(c.getBoundingClientRect().top+scrollY));
+rows=[...new Set(tops)].sort((a,b)=>a-b).map(y=>({y,i:tops.indexOf(y)}))}
+function upd(){if(!rows.length)return;const base=rows[0].y,max=Math.max(1,document.documentElement.scrollHeight-innerHeight),y=scrollY+base;
+let r=0;while(r<rows.length-1&&y>=rows[r+1].y)r++;
+const a=rows[r].i,last=r==rows.length-1,b=last?Nn-1:rows[r+1].i,y1=rows[r].y,y2=last?max+base:rows[r+1].y;
+const t=a+Math.min(1,Math.max(0,(y-y1)/Math.max(1,y2-y1)))*(b-a);
+car.style.transform=`translateX(${t/(Nn-1)*(track.clientWidth-CW)}px)`;
+W.forEach(w=>w.style.transform=`rotate(${scrollY*.6}deg)`);
+$("#pct").textContent=String(Math.min(Nn,Math.round(t)+1)).padStart(2,"0")+" / 0"+Nn;
+stops.forEach((s,i)=>s.classList.toggle("on",i<=t+.05))}
+let tk=false;addEventListener("scroll",()=>{if(!tk){tk=true;requestAnimationFrame(()=>{upd();tk=false})}},{passive:true});
+new ResizeObserver(()=>{measure();upd()}).observe(document.body);
+measure();upd();
+</script>
+</body>
+</html>
