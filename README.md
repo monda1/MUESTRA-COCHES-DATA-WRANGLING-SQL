@@ -63,8 +63,6 @@ El 51,9 % de los 185 coches de gasolina queda por debajo de 100 CV. El intervalo
 ## Con 205 coches, las conclusiones son descriptivas y tienen límites claros
 
 - Varias marcas tienen menos de cinco coches y el nivel de riesgo -2 solo tres, por lo que sus medias son frágiles.
-- El 20 % de nulos en `normalized-losses` impide cualquier análisis de siniestralidad con esa variable.
 - Los resultados describen asociaciones en esta muestra; no establecen causas.
 - Cada conclusión se puede comprobar: las consultas SQL y sus resultados están en el notebook.
 
----
